@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="sw"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chagua eneo · Tanzania Geo-Data</title>
+<form>
+  <label>Mkoa <select name="region" required disabled></select></label>
+  <label>Wilaya <select name="district" required disabled></select></label>
+  <label>Kata <select name="ward" required disabled></select></label>
+  <output aria-live="polite"></output>
+</form>
+<script>
+const api = 'https://tzgeodata.vercel.app/api/v2/';
+const [region,district,ward] = document.querySelectorAll('select');
+const info = document.querySelector('output');
+let controller;
+function fill(select, names, prompt){
+  select.replaceChildren(new Option(prompt,''),...names.map(x=>new Option(x.name??x,x.id??x)));
+  select.disabled = !names.length;
+}
+async function read(path,set){
+  controller?.abort();
+  const current=new AbortController();
+  controller=current;
+  info.textContent='Inapakia…';
+  try {
+    const r=await fetch(api+path,{signal:current.signal});
+    if(!r.ok)throw Error();
+    const data=await r.json();
+    if(current.signal.aborted)return;
+    info.textContent='';
+    set(data);
+  } catch { if(!current.signal.aborted)info.textContent='Orodha haikupakia. Jaribu tena.'; }
+}
+function chooseRegion(){
+  fill(district,[],'Chagua wilaya');fill(ward,[],'Chagua kata');
+  if(!region.value){controller?.abort();info.textContent='';return;}
+  read('regions/'+encodeURIComponent(region.value)+'/districts/',data=>fill(district,data.districts,'Chagua wilaya'));
+}
+function chooseDistrict(){
+  fill(ward,[],'Chagua kata');
+  if(!district.value){controller?.abort();info.textContent='';return;}
+  const base='regions/'+encodeURIComponent(region.value)+'/districts/'+encodeURIComponent(district.value)+'/wards/';
+  read(base,data=>{fill(ward,data.wards,'Chagua kata');if(!data.wards.length)info.textContent='Hakuna kata zilizothibitishwa kwa wilaya hii.';});
+}
+region.addEventListener('change',chooseRegion);
+district.addEventListener('change',chooseDistrict);
+read('regions/',data=>fill(region,data.regions,'Chagua mkoa'));
+</script></html>
