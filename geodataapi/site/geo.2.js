@@ -132,8 +132,9 @@ async function load(index, restore=[]) {
   controller = active;
   const previous = selected[index];
   for (let i=index;i<3;i++) { options[i]=[]; selected[i]=''; }
-  loading = index; status=''; retryAction = null; emit();
   const path = requestPath(index);
+  current = path; data = null;
+  loading = index; status=''; retryAction = null; emit();
   try {
     const info = await get(path,active.signal);
     if (active.signal.aborted) return;

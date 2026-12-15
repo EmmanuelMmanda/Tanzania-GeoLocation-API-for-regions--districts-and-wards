@@ -19,7 +19,7 @@ CSP = ("default-src 'self'; object-src 'none'; base-uri 'none'; "
 SITE = Path(__file__).parent / "site"
 ASSETS = {
     "geo.1.css": "text/css; charset=utf-8",
-    "geo.1.js": "text/javascript; charset=utf-8",
+    "geo.2.js": "text/javascript; charset=utf-8",
     "figtree.woff2": "font/woff2",
     "icon.svg": "image/svg+xml",
     "location-picker.html": "text/html; charset=utf-8",
