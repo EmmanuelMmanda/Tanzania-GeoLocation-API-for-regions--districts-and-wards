@@ -81,3 +81,28 @@ class API(SimpleTestCase):
         source = b''.join(r.streaming_content)
         self.assertIn(b"https://tzgeodata.vercel.app/api/v2/", source)
         self.assertIn(b'new AbortController()', source)
+
+    def test_dar_and_all_five_zanzibar_regions_resolve_without_guessing(self):
+        base = '/api/v2/regions/'
+        ids = ('dar-es-salaam','pemba-kaskazini','pemba-kusini','unguja-kaskazini','unguja-kusini','unguja-mjini-magharibi')
+        for region in ids:
+            with self.subTest(region=region):
+                r = self.client.get(base + region + '/districts/')
+                self.assertEqual(r.status_code, 200)
+                self.assertEqual(r.json()['region']['id'], region)
+        self.assertIn('ilala-municipal', {d['id'] for d in self.client.get(base + 'dar-es-salaam/districts/').json()['districts']})
+        self.assertEqual(self.client.get('/api/v1/regions/Dar%20es%20Salaam/districts/').json(), {'districts': []})
+
+    def test_two_pemba_parent_conflicts_are_withheld_with_reference(self):
+        base = '/api/v2/regions/'
+        south = self.client.get(base + 'pemba-kusini/districts/').json()
+        north = self.client.get(base + 'pemba-kaskazini/districts/').json()
+        self.assertEqual({d['id'] for d in south['districts']}, {'chake-chake-district','mkoani-district'})
+        self.assertEqual(north['districts'], [])
+        self.assertEqual(south['notice']['code'], 'pemba_parent_dispute')
+        self.assertEqual(south['notice'], north['notice'])
+        self.assertIn('nbs.go.tz', south['notice']['sourceUrl'])
+        for district in ('wete-district','micheweni-district'):
+            blocked = self.client.get(base + 'pemba-kusini/districts/' + district + '/wards/')
+            self.assertEqual((blocked.status_code, blocked.json()['error']), (409, 'disputed_parent'))
+        self.assertEqual(self.client.get('/api/v2/metadata/').json()['counts']['withheldDistrictLinks'], 2)

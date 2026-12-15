@@ -4,7 +4,7 @@ from django.views.decorators.http import require_http_methods, require_safe
 from django.utils.cache import patch_vary_headers
 from pathlib import Path
 
-from .catalog import catalog, norm
+from .catalog import PEMBA_REFERENCE, PEMBA_REGIONS, WITHHELD, catalog, norm
 
 LEGACY_ROOT = {"data": [{
     "message": "Hello, Users. You're at the Tanzania GeoData API index.",
@@ -19,7 +19,7 @@ CSP = ("default-src 'self'; object-src 'none'; base-uri 'none'; "
 SITE = Path(__file__).parent / "site"
 ASSETS = {
     "geo.1.css": "text/css; charset=utf-8",
-    "geo.2.js": "text/javascript; charset=utf-8",
+    "geo.3.js": "text/javascript; charset=utf-8",
     "figtree.woff2": "font/woff2",
     "icon.svg": "image/svg+xml",
     "location-picker.html": "text/html; charset=utf-8",
@@ -102,12 +102,21 @@ def v2_districts(request, region):
     _, _, _, regions, districts, _, _, meta = catalog()
     if region not in regions:
         return not_found()
-    return answer({"version": meta["version"], "region": {"id": region, "name": regions[region]}, "districts": sorted(districts.get(region, []), key=lambda item: norm(item["name"]))})
+    data = {
+        "version": meta["version"],
+        "region": {"id": region, "name": regions[region]},
+        "districts": sorted(districts.get(region, []), key=lambda item: norm(item["name"])),
+    }
+    if region in PEMBA_REGIONS:
+        data["notice"] = {"code": "pemba_parent_dispute", "sourceUrl": PEMBA_REFERENCE}
+    return answer(data)
 
 
 @require_safe
 def v2_wards(request, region, district):
     _, _, _, regions, _, districts, wards, meta = catalog()
+    if (region, district) in WITHHELD:
+        return answer({"error": "disputed_parent", "sourceUrl": PEMBA_REFERENCE}, 409)
     entry = districts.get((region, district))
     if not entry:
         return not_found()

@@ -9,7 +9,9 @@ The public API is read-only. No API key or signup is required. JSON responses pe
 | GET /api/v2/regions/{region}/districts/{district}/wards/ | Ward names in the selected region and district, with status |
 | GET /api/v2/metadata/ | Data version, exact source commit, provenance and counts |
 
-Use IDs returned by the feed. They identify labels in this recorded snapshot, not official identifiers. Unknown v2 parents return 404 with a JSON error. A valid district with insufficient evidence returns an empty list with status "missing" or "ambiguous." Do not treat either as a district known to have no wards. A version identifies the input snapshot; clients can record it with selections as needed.
+Use IDs returned by the feed. They identify labels in this recorded snapshot, not official identifiers. Unknown v2 parents return 404 with a JSON error. A valid district with insufficient evidence returns an empty list with status "missing" or "ambiguous." Do not treat either as a district known to have no wards. The version identifies both the underlying snapshot and the linking policy; clients can record it with selections. Labels in the source's Ward field are not asserted to be a current official shehia classification.
+
+The historical files place Wete and Micheweni under Pemba Kusini. The [joint NBS/OCGS profile, p. 62](https://www.nbs.go.tz/uploads/statistics/documents/en-1778320754-54.%20Kaskazini%20Pemba%20Region%20Basic%20Demographic%20and%20Socio-Economic%20Profile.pdf#page=62) places both councils in Kaskazini Pemba. V2 withholds those two historical parent relationships and reports the discrepancy for both regions. It does not reassign the ward rows; a direct request for the disputed parent route returns 409 with the source. The five v1 payloads are unaffected.
 
 The five legacy v1 routes and their ordered response arrays are retained, including their existing substring/name matching behavior. The root preserves its legacy JSON response when HTML is not preferred, while /explore/ always renders the explorer. V1 is for existing consumers; use v2 for explicit parent scope and data quality states.
 
