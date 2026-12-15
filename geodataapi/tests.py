@@ -13,7 +13,7 @@ class API(SimpleTestCase):
     def test_browser_html_can_use_stable_explore_path(self):
         for path in ('/', '/explore/'):
             r = self.client.get(path, HTTP_ACCEPT='text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8')
-            self.assertContains(r, 'Tafuta eneo Tanzania.')
+            self.assertContains(r, 'Tafuta eneo nchini Tanzania')
             self.assertIn("script-src 'self'", r['Content-Security-Policy'])
         self.assertEqual(self.client.get('/admin/').status_code, 404)
 

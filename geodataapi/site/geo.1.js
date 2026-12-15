@@ -1,10 +1,10 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const sw = {
-  skip:'Ruka hadi kwenye utafutaji', browse:'Tafuta eneo', developers:'Kwa wasanidi',
-  kicker:'MWONGOZO WA MAENEO', headline:'Tafuta eneo Tanzania.',
+  skip:'Ruka hadi kwenye utafutaji', browse:'Tafuta eneo', developers:'Kwa watengenezaji',
+  kicker:'MWONGOZO WA MAENEO', headline:'Tafuta eneo nchini Tanzania',
   lede:'Anza na mkoa, chagua wilaya, kisha angalia kata zinazopatikana kwenye orodha hii.',
-  select:'Chagua eneo', hint:'Chaguo la kila hatua hutegemea hatua iliyotangulia.',
+  select:'Chagua eneo',
   region:'Mkoa', district:'Wilaya', ward:'Kata', retry:'Jaribu tena',
   selection:'Eneo ulilochagua', noSelection:'Hakuna eneo lililochaguliwa.', go:'Chagua mkoa ili kuanza.',
   copyLink:'Nakili kiungo cha eneo', aboutData:'Kuhusu orodha hii',
@@ -32,7 +32,7 @@ const en = {
   skip:'Skip to the location picker', browse:'Find a place', developers:'For developers',
   kicker:'TANZANIA LOCATION DIRECTORY', headline:'Find a place in Tanzania.',
   lede:'Start with a region, choose a district, then see the wards available in this directory.',
-  select:'Choose a place', hint:'Each choice narrows the next list.',
+  select:'Choose a place',
   region:'Region', district:'District', ward:'Ward', retry:'Retry',
   selection:'Selected place', noSelection:'No place selected.', go:'Choose a region to begin.',
   copyLink:'Copy location link', aboutData:'About this directory',

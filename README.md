@@ -12,6 +12,6 @@ This is the original project snapshot recorded on 7 April 2023, not a current of
 
 ## For developers
 
-Open **Kwa wasanidi / For developers** on the explorer for the selected endpoint, a JSON preview and copyable requests. Download the self-contained HTML example to add linked fields to a form.
+Open **Kwa watengenezaji / For developers** on the explorer for the selected endpoint, a JSON preview and copyable requests. Download the self-contained HTML example to add linked fields to a form.
 
 The existing name-based v1 routes are unchanged. For new work, use the parent-scoped v2 API. Start at [regions](https://tzgeodata.vercel.app/api/v2/regions/). Read the [API and maintenance guide](docs/API.md) for stable paths, hierarchy, validation, and release checks.
