@@ -18,6 +18,8 @@ CSP = ("default-src 'self'; object-src 'none'; base-uri 'none'; "
        "frame-ancestors 'none'; form-action 'none'; script-src 'self'; style-src 'self'")
 SITE = Path(__file__).parent / "site"
 ASSETS = {
+    "query.1.css": "text/css; charset=utf-8",
+    "query.1.js": "text/javascript; charset=utf-8",
     "geo.1.css": "text/css; charset=utf-8",
     "geo.3.js": "text/javascript; charset=utf-8",
     "figtree.woff2": "font/woff2",

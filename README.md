@@ -2,7 +2,7 @@
 
 [**Tafuta eneo**](https://tzgeodata.vercel.app/explore/) · [Chanzo na toleo la data](https://tzgeodata.vercel.app/api/v2/metadata/)
 
-Chagua mkoa, wilaya na kata. Nakili kiungo cha eneo au pakua kichagua eneo kwa fomu yako.
+Chuja jedwali la maeneo kwa jina au ngazi. Fungua eneo mama, nakili ombi la API, au pakua kichagua eneo kwa fomu yako.
 
 **English:** Find a region, district or ward, then share the location or reuse the picker. Use the language switch in the explorer. It can help standardize sign-up forms, define service areas, and group reports by place without maintaining separate lists.
 
@@ -12,6 +12,6 @@ This is the original project snapshot recorded on 7 April 2023, not a current of
 
 ## For developers
 
-Open **Kwa watengenezaji / For developers** on the explorer for the selected endpoint, a JSON preview and copyable requests. Download the self-contained HTML example to add linked fields to a form.
+Use the **API** panel to see JSON for the selected query and copy its URL or cURL command. Open **Vyanzo / Sources** to download the HTML picker for forms using v2.
 
-The existing name-based v1 routes are unchanged. For new work, use the parent-scoped v2 API. Start at [regions](https://tzgeodata.vercel.app/api/v2/regions/). Read the [API and maintenance guide](docs/API.md) for stable paths, hierarchy, validation, and release checks.
+The existing name-based v1 routes are unchanged. The parent-scoped v2 API remains available. Use the [v3 query API](https://tzgeodata.vercel.app/api/v3/places/) for filtering, pagination and source identifiers. Read the [API and maintenance guide](docs/API.md) for stable paths, hierarchy, validation, and release checks.

@@ -15,6 +15,20 @@ The historical files place Wete and Micheweni under Pemba Kusini. The [joint NBS
 
 The five legacy v1 routes and their ordered response arrays are retained, including their existing substring/name matching behavior. The root preserves its legacy JSON response when HTML is not preferred, while /explore/ always renders the explorer. V1 is for existing consumers; use v2 for explicit parent scope and data quality states.
 
+## V3 query API
+
+| Path | Result |
+| --- | --- |
+| GET /api/v3/sources/ | Available data releases, dates, reuse terms, coverage and separate official references |
+| GET /api/v3/places/ | Query page with scoped records, breadcrumbs and cursors |
+| GET /api/v3/places/{id}/ | One record with parents and any coverage notice |
+
+Examples: [regions](https://tzgeodata.vercel.app/api/v3/places/), [search Baraa](https://tzgeodata.vercel.app/api/v3/places/?q=Baraa), or [districts of Dar es Salaam](https://tzgeodata.vercel.app/api/v3/places/?parent=r%3Adar-es-salaam). Use source and parent IDs returned by the API. Use q for names or IDs (up to 80 characters). Type accepts region, district, council, ward, shehia, ward-area (ward/shehia grouping), village, mtaa or locality (village/mtaa grouping). Parent lists direct children only. An unscoped typed or named query searches the selected release; no parameters starts at its regions.
+
+Limit defaults to 25 and is bounded to 100. Use next/previous cursor values alongside the exact same filters, limit and source. A cursor expires when the data version or query changes. An unpublished level is distinct from a registered level with no matching place; inspect coverage in the response. A place ID identifies the selected release, not a verified current statutory identifier.
+
+The v3 legacy source is a names-only view of the already-published project snapshot. It does not pretend to supply verified current villages, mitaa or every Zanzibar shehia. Links to the official NBS, TCRA, NaPA and Zanzibar sources are not data imports. For a future data release, require the official or correctly licensed machine-readable input, its actual coverage/effective date, reuse terms, explicit parent identifiers, an independently reviewed delta, and stable IDs. The import index fails on broken parent chains or duplicate IDs. Do not join sources by similar names.
+
 ## Run locally and verify
 
     python -m venv .venv
@@ -23,7 +37,7 @@ The five legacy v1 routes and their ordered response arrays are retained, includ
     python manage.py test
     python manage.py runserver 127.0.0.1:8000
 
-Use Python 3.12 and activate your virtual environment before installing. Visit /explore/. Verify both languages, an Arusha City ward, an unavailable ward relationship and endpoint copying. Test a shared URL on a clean tab and slower data on mobile. Keep public HTML short and place raw data/developer controls one level deeper.
+Use Python 3.12 and activate your virtual environment before installing. Visit /explore/. Verify both languages, an Arusha City ward, an unavailable ward relationship and endpoint copying. Test a shared URL on a clean tab and slower data on mobile. The compact console makes the table and API visible together; provenance and downloads are the secondary surface.
 
 ## Release process
 

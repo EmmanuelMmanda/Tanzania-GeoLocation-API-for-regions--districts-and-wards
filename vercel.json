@@ -8,6 +8,7 @@
         "geodataapi/Countries/Tanzania/Districts.json",
         "geodataapi/Countries/Tanzania/Wards.json",
         "geodataapi/site/*",
+        "geodataapi/data/*.json",
         "geodataapi/templates/geodataapi/*"
       ],
       "excludeFiles": ["db.sqlite3", "geodataapi/Countries/Tanzania/Untitled-1.json", "geodataapi/test_*.py", "**/__pycache__/**"]
