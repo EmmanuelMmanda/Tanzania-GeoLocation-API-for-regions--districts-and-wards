@@ -1,6 +1,6 @@
 # Tanzania Geo-Data
 
-[**Tafuta eneo**](https://tzgeodata.vercel.app/explore/) · [Chanzo na toleo la data](https://tzgeodata.vercel.app/api/v2/metadata/)
+[**Tafuta eneo**](https://tzgeodata.vercel.app/explore/) · [Vyanzo vya data](https://tzgeodata.vercel.app/api/v3/sources/) · [Shehia za Zanzibar (2025)](https://tzgeodata.vercel.app/explore/?source=zanzibar-election-2025)
 
 Chuja jedwali la maeneo kwa jina au ngazi. Fungua eneo mama, nakili ombi la API, au pakua kichagua eneo kwa fomu yako.
 
@@ -8,7 +8,9 @@ Chuja jedwali la maeneo kwa jina au ngazi. Fungua eneo mama, nakili ombi la API,
 
 ## Data coverage
 
-This is the original project snapshot recorded on 7 April 2023, not a current official register. The collection date and original reuse terms have not been verified. The API serves names and documented relationships, not boundaries, coordinates or street addresses. Where the source lacks a unique match, v2 marks the ward relationship missing or ambiguous rather than guessing. See the [NBS administrative reports](https://www.nbs.go.tz/statistics/subtopic/administrative-reports) for the separately published 2022 census reference; its records have not been silently imported.
+- **Tanzania:** The legacy project snapshot was published on 7 April 2023. The collection date is unverified, and Mainland village and mtaa coverage is not supplied. Unverified parent links are withheld.
+- **Zanzibar:** A separate [July 2025 electoral release](https://tzgeodata.vercel.app/explore/?source=zanzibar-election-2025) provides 388 shehia and 110 wadi across 11 districts. It does not replace the administrative dataset.
+- Both lists show place names and recorded relationships, not boundaries, addresses or official codes. See the [NBS administrative reports](https://www.nbs.go.tz/statistics/subtopic/administrative-reports) for authoritative census references.
 
 ## For developers
 

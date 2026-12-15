@@ -21,6 +21,7 @@
 </header>
 <main class="shell" id="query">
   <div class="title"><h1 data-t="title">Hoji data za maeneo</h1><a class="source-label" href="#source-panel" id="source-badge"></a></div>
+  <p class="scope-line" id="scope-line" data-t="scope">Zanzibar pekee. Data mpya za Bara hazijachapishwa hapa.</p>
   <form id="filters" class="filters">
     <label class="find"><span data-t="search">Jina au msimbo</span><input id="search" name="q" type="search" maxlength="80" autocomplete="off" placeholder="Mfano: Arusha" data-placeholder="example"></label>
     <label><span data-t="level">Ngazi</span><select id="kind" name="type"></select></label>
@@ -54,6 +55,7 @@
   <details id="source-panel" class="sources">
     <summary data-t="sources">Vyanzo</summary>
     <div class="source-body"><p id="source-status"></p><p id="source-version" class="muted"></p><a id="source-origin" href="/api/v3/sources/" data-t="dataFile">Chanzo cha data</a>
+    <a id="source-crosscheck" href="/api/v3/sources/" hidden data-t="crosscheck">Orodha ya serikali ya Zanzibar</a>
     <div class="ref-links" id="references"></div><a href="/geo-assets/location-picker.html" download data-t="html">Pakua kichagua eneo cha HTML (API v2)</a> <a href="/api/v3/sources/" data-t="sourceJson">Vyanzo (JSON)</a></div>
   </details>
   <noscript><p>Washa JavaScript ili kuchuja matokeo. <a href="/api/v3/places/">Fungua API (JSON).</a></p></noscript>

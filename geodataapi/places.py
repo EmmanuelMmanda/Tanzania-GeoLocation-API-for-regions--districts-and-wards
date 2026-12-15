@@ -4,18 +4,26 @@ import hashlib
 import json
 import re
 from collections import defaultdict
+from datetime import date
 from functools import lru_cache
 from pathlib import Path
 
 from .catalog import PEMBA_REFERENCE, PEMBA_REGIONS, catalog, norm
 
-KINDS = frozenset({"region", "district", "council", "ward", "ward_shehia", "shehia", "mtaa", "village"})
+KINDS = frozenset({"region", "district", "council", "ward", "ward_shehia", "wadi", "shehia", "mtaa", "village"})
 PLACE_ID = re.compile(r"^[a-zA-Z0-9.:-]{1,110}$")
+DEFAULT_SOURCE = "zanzibar-election-2025"
 DATA_RELEASES = Path(__file__).parent / "data" / "releases.json"
 ZANZIBAR = tuple(f"{prefix}-" for prefix in ("pemba", "unguja"))
 LEVEL_GROUPS = {"locality": {"mtaa", "village"}, "ward-area": {"ward", "ward_shehia", "shehia"}}
+ALLOWED_PARENT = {
+    "district": {"region"}, "council": {"district"}, "ward": {"district", "council"},
+    "ward_shehia": {"district"}, "wadi": {"district"}, "shehia": {"district", "wadi"},
+    "mtaa": {"ward"}, "village": {"ward"},
+}
 OFFICIAL_REFERENCES = [
     {"name": "NBS / OCGS · Administrative reports", "url": "https://www.nbs.go.tz/statistics/subtopic/administrative-reports"},
+    {"name": "TAMISEMI · Mainland administrative counts", "url": "https://tamisemi.go.tz/region-history"},
     {"name": "NaPA · National Physical Addressing", "url": "https://napa.mawasiliano.go.tz/"},
     {"name": "TCRA · Official postcodes", "url": "https://www.tcra.go.tz/services/postcodes"},
     {"name": "Zanzibar · Majimbo, wadi na shehia (2025)", "url": "https://www.arkuusmz.go.tz/storage/uploads/document_files/MAJIMBO%20WADI%20NA%20SHEHIA%202025-1_1760958402.pdf"},
@@ -45,7 +53,7 @@ def legacy_data():
                     rows.append({"id": "w:" + region_id + ":" + district["id"] + ":" + suffix,
                                  "name": place, "type": kind, "parentId": district_id, "coverage": "not_published", "zone": zone})
     return {
-        "id": "legacy", "title": {"sw": "Rekodi za mradi", "en": "Project records"},
+        "id": "legacy", "title": {"sw": "Kumbukumbu za mradi", "en": "Project archive"},
         "version": legacy["version"], "published": legacy["sourceRepositoryDate"], "effectiveDate": None,
         "license": None, "sourceUrl": legacy["sourceUrl"], "status": "historical",
         "coverage": {"mainland": "partial", "zanzibar": "partial",
@@ -67,12 +75,13 @@ class Index:
                 raise ValueError("Invalid place record or duplicate ID")
             self.items[p["id"]] = p
             self.children[p["parentId"]].append(p)
-            self.search[p["id"]] = norm(p["name"] + " " + p["id"])
+            self.search[p["id"]] = norm(" ".join((p["name"], p["id"], p.get("constituency", ""))))
         for place in self.items.values():
             if place["parentId"] is None and place["type"] != "region":
                 raise ValueError("Only region records may be top-level")
             parents = self.breadcrumb(place["parentId"])
-            if parents and (place["zone"] != parents[-1]["zone"] or place["type"] == "region"):
+            if parents and (place["zone"] != parents[-1]["zone"] or
+                            parents[-1]["type"] not in ALLOWED_PARENT.get(place["type"], set())):
                 raise ValueError("Invalid release hierarchy")
         self.ordered = sorted(self.items.values(), key=self.sort)
         for group in self.children.values():
@@ -115,8 +124,13 @@ def indexes():
         for item in json.loads(DATA_RELEASES.read_text(encoding="utf-8")):
             meta = item["source"]
             if (not re.fullmatch(r"[a-z0-9-]{2,45}", meta["id"]) or meta["id"] in result or
-                    not meta.get("license") or not meta.get("effectiveDate") or not meta.get("sourceUrl", "").startswith("https://")):
+                    not meta.get("license") or not meta.get("published") or not meta.get("sourceUrl", "").startswith("https://")):
                 raise ValueError("New releases require explicit provenance, coverage and reuse terms")
+            date.fromisoformat(meta["published"])
+            if meta.get("effectiveDate"):
+                date.fromisoformat(meta["effectiveDate"])
+            if not set(meta["coverage"]["levels"]) <= KINDS:
+                raise ValueError("Unknown release coverage level")
             result[meta["id"]] = Index(meta, item["rows"])
     return result
 

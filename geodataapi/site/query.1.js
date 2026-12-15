@@ -1,40 +1,42 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const sw = {
-  dataQuery:'Utafutaji wa maeneo', viewPanels:'Chagua sehemu ya kuonyesha', hierarchy:'Mpangilio wa maeneo', apiUrl:'URL ya ombi la GET', apiJson:'Jibu la JSON',
+  dataQuery:'Utafutaji wa maeneo', viewPanels:'Chagua sehemu ya kuonyesha', hierarchy:'Mpangilio wa maeneo', apiUrl:'URL ya ombi la GET', apiJson:'Jibu la JSON', scope:'Zanzibar pekee. Data mpya za Bara hazijachapishwa hapa.',
   skip:'Ruka hadi kwenye utafutaji', title:'Hoji data za maeneo', sources:'Vyanzo', search:'Jina au msimbo', example:'Mfano: Arusha',
   level:'Ngazi', dataset:'Seti ya data', apply:'Tafuta', reset:'Ondoa vichujio', results:'Matokeo', api:'API', name:'Jina',
   type:'Aina', parent:'Eneo mama', id:'Msimbo', previous:'Nyuma', next:'Mbele', open:'Fungua JSON', copyUrl:'Nakili URL',
-  copyCurl:'Nakili cURL', copyJson:'Nakili JSON', response:'Jibu', dataFile:'Chanzo cha data', sourceJson:'Vyanzo (JSON)',
+  copyCurl:'Nakili cURL', copyJson:'Nakili JSON', response:'Jibu', dataFile:'Chanzo cha data', crosscheck:'Orodha ya serikali ya Zanzibar', sourceJson:'Vyanzo (JSON)',
   html:'Pakua kichagua eneo cha HTML (API v2)', reference:'Rejea rasmi', all:'Ngazi zote', region:'Mkoa', district:'Wilaya',
-  council:'Halmashauri', ward:'Kata', ward_shehia:'Kata / shehia', 'ward-area':'Kata / shehia', shehia:'Shehia', locality:'Kijiji / mtaa',
+  council:'Halmashauri', ward:'Kata', wadi:'Wadi ya uchaguzi', ward_shehia:'Kata / shehia', 'ward-area':'Kata / shehia', shehia:'Shehia', locality:'Kijiji / mtaa',
   village:'Kijiji', mtaa:'Mtaa', start:'Tanzania', loading:'Inapakia…', noRows:'Hakuna matokeo kwa vichujio hivi.',
   notPublished:'Ngazi hii haipatikani katika seti hii ya data.', ambiguous:'Kuna rekodi zinazofanana. Uhusiano wake haujathibitishwa.',
   missing:'Hakuna rekodi zilizounganishwa na eneo hili katika seti hii.', notFound:'Eneo au seti ya data haipo. Ondoa vichujio uanze upya.',
   failed:'Ombi limeshindwa. Angalia muunganisho kisha ujaribu tena.', copied:'Imenakiliwa.', copyError:'Haikunakiliwa.',
   disputed:'Wete na Micheweni hazijaunganishwa hapa. Rekodi za mradi zinapingana na ripoti rasmi kuhusu mkoa wake.',
   historical:'Rekodi za kihistoria; si rejista rasmi ya sasa. Tarehe ya ukusanyaji haijathibitishwa.',
+  electoral:'Orodha ya uchaguzi wa Zanzibar, si rejista ya sasa ya utawala wa Tanzania.',
   effective:'Tarehe ya data', sourceDate:'Tarehe ya kuchapishwa', partial:'Ina sehemu ya maeneo', readOnly:'Ombi la kusoma data',
 };
 const en = {
-  dataQuery:'Location query', viewPanels:'Select view', hierarchy:'Place hierarchy', apiUrl:'API GET URL', apiJson:'API JSON response',
+  dataQuery:'Location query', viewPanels:'Select view', hierarchy:'Place hierarchy', apiUrl:'API GET URL', apiJson:'API JSON response', scope:'Zanzibar only. New Mainland records are not published here.',
   skip:'Skip to search', title:'Query Tanzania locations', sources:'Sources', search:'Name or ID', example:'Example: Arusha',
   level:'Level', dataset:'Dataset', apply:'Search', reset:'Clear filters', results:'Results', api:'API', name:'Name',
   type:'Type', parent:'Parent', id:'ID', previous:'Back', next:'Next', open:'Open JSON', copyUrl:'Copy URL',
-  copyCurl:'Copy cURL', copyJson:'Copy JSON', response:'Response', dataFile:'Data source', sourceJson:'Sources (JSON)',
+  copyCurl:'Copy cURL', copyJson:'Copy JSON', response:'Response', dataFile:'Data source', crosscheck:'Zanzibar government reference chart', sourceJson:'Sources (JSON)',
   html:'Download the HTML picker (API v2)', reference:'Official reference', all:'All levels', region:'Region', district:'District',
-  council:'Council', ward:'Ward', ward_shehia:'Ward / shehia', 'ward-area':'Ward / shehia', shehia:'Shehia', locality:'Village / mtaa',
+  council:'Council', ward:'Ward', wadi:'Electoral wadi', ward_shehia:'Ward / shehia', 'ward-area':'Ward / shehia', shehia:'Shehia', locality:'Village / mtaa',
   village:'Village', mtaa:'Mtaa', start:'Tanzania', loading:'Loading…', noRows:'No results match these filters.',
   notPublished:'This level is not published in the selected dataset.', ambiguous:'Some labels match more than one record. The relationship is not verified.',
   missing:'No rows are linked to this place in the selected dataset.', notFound:'This place or source is not available. Clear filters to start again.',
   failed:'Request failed. Check your connection and retry.', copied:'Copied.', copyError:'Could not copy.',
   disputed:'Wete and Micheweni are not linked here. Project records and the official report disagree about the parent region.',
   historical:'Historical project records, not a current official register. Collection date is unverified.',
+  electoral:'Zanzibar electoral list, not a current nationwide administrative register.',
   effective:'Data effective date', sourceDate:'Published', partial:'Partial geographic coverage', readOnly:'Read-only request',
 };
-const kinds = ['', 'region','district','council','ward-area','shehia','locality','village','mtaa'];
+const kinds = ['', 'region','district','council','ward-area','wadi','shehia','locality','village','mtaa'];
 const fields = ['source','parent','type','q','cursor','record'];
-const empty = {source:'legacy',parent:'',type:'',q:'',cursor:'',record:''};
+const empty = {source:'zanzibar-election-2025',parent:'',type:'',q:'',cursor:'',record:''};
 const API = '/api/v3/places/';
 const refs = '/api/v3/sources/';
 let locale='sw', sources=[], sourceLinks=[], data=null, reply=null, code=null, pending=false, error='', task=null, message='';
@@ -44,8 +46,8 @@ function initial() {
   const incoming = new URLSearchParams(window.location.search);
   const next = {...empty};
   fields.forEach(k => { if(incoming.get(k)) next[k]=incoming.get(k); });
-  // Previous explorer share links remain useful.
-  if (!incoming.has('source') && !next.parent && incoming.get('region')) {
+  // Only explicit archive URLs may use archived region, district and ward links.
+  if (next.source==='legacy' && !next.parent && incoming.get('region')) {
     const region=incoming.get('region'),district=incoming.get('district');
     if (/^[a-z0-9-]+$/.test(region)) next.parent='r:'+region;
     if (next.parent && /^[a-z0-9-]+$/.test(district||'')) next.parent='d:'+region+':'+district;
@@ -80,10 +82,13 @@ function sourceOptions() {
 }
 function showSource() {
   const current=selectedSource();
+  $('scope-line').hidden=state.source!==empty.source;
   $('source-badge').textContent=current?current.title[locale]+(current.effectiveDate?' · '+current.effectiveDate:current.published?' · '+current.published:''):'';
-  $('source-status').textContent=current?.status==='historical'?t('historical'):current?t('partial'):'';
-  $('source-version').textContent=current?[current.version,current.effectiveDate?t('effective')+' '+current.effectiveDate:'',current.published?t('sourceDate')+' '+current.published:'',current.license||''].filter(Boolean).join(' · '):'';
+  $('source-status').textContent=current?t(current.status==='historical'||current.status==='electoral'?current.status:'partial'):'';
+  $('source-version').textContent=current?[current.version,current.effectiveDate?t('effective')+' '+current.effectiveDate:'',current.published?t('sourceDate')+' '+current.published:'',current.counts?Object.entries(current.counts).map(([key,count])=>count+' '+t(key)).join(', '):'',current.license||''].filter(Boolean).join(' · '):'';
   $('source-origin').href=current?.sourceUrl||refs;
+  $('source-crosscheck').hidden=!current?.corroborationUrl;
+  $('source-crosscheck').href=current?.corroborationUrl||refs;
   $('references').replaceChildren(...sourceLinks.map(ref=>{
     const link=document.createElement('a');link.href=ref.url;link.textContent=ref.name;return link;
   }));

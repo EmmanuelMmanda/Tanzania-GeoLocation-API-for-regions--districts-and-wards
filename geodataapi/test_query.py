@@ -6,7 +6,7 @@ class QueryAPI(SimpleTestCase):
     api = "/api/v3/places/"
 
     def get(self, **query):
-        return self.client.get(self.api, query)
+        return self.client.get(self.api, {"source": "legacy", **query})
 
     def test_default_root_cursors_and_limits(self):
         a = self.get(limit=10).json()
@@ -27,7 +27,7 @@ class QueryAPI(SimpleTestCase):
         self.assertEqual([p["name"] for p in a["path"]], ["Arusha", "Arusha City"])
         self.assertEqual([p["name"] for p in a["places"]], ["Baraa"])
         leaf = a["places"][0]
-        b = self.client.get(self.api + leaf["id"] + "/").json()
+        b = self.client.get(self.api + leaf["id"] + "/", {"source": "legacy"}).json()
         self.assertEqual(b["place"], leaf)
         self.assertEqual(self.get(parent="d:dodoma:arusha-city").status_code, 404)
         p = self.get(parent="r:pemba-kusini").json()
@@ -44,12 +44,17 @@ class QueryAPI(SimpleTestCase):
 
     def test_sources_are_explicit_and_not_machine_imports(self):
         result = self.client.get("/api/v3/sources/").json()
-        current = result["sources"][0]
+        self.assertEqual(result["defaultSource"], "zanzibar-election-2025")
+        current = next(s for s in result["sources"] if s["id"] == "legacy")
         self.assertEqual(current["id"], "legacy")
         self.assertEqual(current["status"], "historical")
         self.assertIsNone(current["effectiveDate"])
         self.assertTrue(any(ref["url"] == "https://napa.mawasiliano.go.tz/" for ref in result["referenceLinks"]))
         self.assertEqual(self.get(source="2026").status_code, 404)
+        unqualified = self.client.get(self.api).json()
+        self.assertEqual((unqualified["source"], unqualified["total"]), ("zanzibar-election-2025", 5))
+        self.assertTrue(all(p["zone"] == "zanzibar" for p in unqualified["places"]))
+        self.assertEqual(self.client.get(self.api, {"q": "Baraa"}).json()["total"], 0)
 
     def test_queries_are_bounded_accepted_gets_only_and_exact_filter_cursor_scoping(self):
         self.assertEqual(self.get(q="q"*81).status_code, 400)
@@ -72,3 +77,31 @@ class QueryAPI(SimpleTestCase):
             Index(live.source, [region, {**original, "zone": "zanzibar"}])
         with self.assertRaises(ValueError):
             Index(live.source, [region, original, original])
+
+    def test_zanzibar_2025_is_separate_and_its_notice_totals_reconcile(self):
+        result = self.client.get("/api/v3/sources/").json()["sources"]
+        source = next(item for item in result if item["id"] == "zanzibar-election-2025")
+        self.assertEqual(source["status"], "electoral")
+        self.assertEqual(source["published"], "2025-07-09")
+        self.assertIsNone(source["effectiveDate"])
+        self.assertEqual(source["coverage"]["mainland"], "not_published")
+        for kind, expected in {"region": 5, "district": 11, "wadi": 110, "shehia": 388}.items():
+            self.assertEqual(self.get(source=source["id"], type=kind).json()["total"], expected)
+        self.assertEqual(self.get(source=source["id"], type="village").json()["coverage"], "not_published")
+        self.assertEqual(self.get(type="shehia").json()["coverage"], "not_published")
+
+    def test_zanzibar_shehia_trace_has_gazette_page_and_scoped_wadi(self):
+        source = "zanzibar-election-2025"
+        a = self.get(source=source, type="shehia", q="Kilimahewa Bondeni").json()
+        self.assertEqual(a["total"], 1)
+        row = a["places"][0]
+        self.assertGreater(row["sourcePage"], 1)
+        self.assertEqual(row["parentName"], "Kilimahewa")
+        detail = self.client.get(self.api + row["id"] + "/", {"source": source}).json()
+        path = detail["path"]
+        self.assertEqual([p["type"] for p in path], ["region", "district", "wadi", "shehia"])
+        self.assertEqual(path[-2]["constituency"].casefold(), "amani")
+        self.assertEqual(self.get(source=source, parent=path[-2]["id"], type="shehia").json()["total"], 2)
+        self.assertEqual(self.client.get(self.api + row["id"] + "/", {"source": "legacy"}).status_code, 404)
+        self.assertEqual(self.client.get(self.api + row["id"] + "/").status_code, 200)
+        self.assertEqual(self.get(source=source, parent="d:arusha:arusha-city").status_code, 404)

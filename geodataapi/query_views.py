@@ -1,6 +1,6 @@
 from django.views.decorators.http import require_safe
 
-from .places import OFFICIAL_REFERENCES, indexes, places
+from .places import DEFAULT_SOURCE, OFFICIAL_REFERENCES, indexes, places
 from .views import answer, not_found
 
 
@@ -13,13 +13,15 @@ def value(request, key, default="", cap=120):
 
 @require_safe
 def source_list(request):
-    return answer({"sources": [index.source for index in indexes().values()], "referenceLinks": OFFICIAL_REFERENCES})
+    sources = sorted(indexes().values(), key=lambda index: index.source["id"] != DEFAULT_SOURCE)
+    return answer({"defaultSource": DEFAULT_SOURCE, "sources": [index.source for index in sources],
+                   "referenceLinks": OFFICIAL_REFERENCES})
 
 
 @require_safe
 def place_list(request):
     try:
-        source = indexes().get(value(request, "source", "legacy", 45))
+        source = indexes().get(value(request, "source", DEFAULT_SOURCE, 45))
         if not source:
             return not_found()
         parent = value(request, "parent", cap=110) or None
@@ -39,7 +41,7 @@ def place_list(request):
 @require_safe
 def place_detail(request, place_id):
     try:
-        source = indexes().get(value(request, "source", "legacy", 45))
+        source = indexes().get(value(request, "source", DEFAULT_SOURCE, 45))
     except ValueError:
         return answer({"error": "invalid_filter"}, 400)
     if not source or place_id not in source.items:
