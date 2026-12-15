@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id);
 const sw = {
   dataQuery:'Utafutaji wa maeneo', viewPanels:'Chagua sehemu ya kuonyesha', hierarchy:'Mpangilio wa maeneo', apiUrl:'URL ya ombi la GET', apiJson:'Jibu la JSON', scope:'Zanzibar pekee. Data mpya za Bara hazijachapishwa hapa.',
-  skip:'Ruka hadi kwenye utafutaji', title:'Hoji data za maeneo', sources:'Vyanzo', search:'Jina au msimbo', example:'Mfano: Arusha',
+  skip:'Ruka hadi kwenye utafutaji', title:'Hoji data za maeneo', sources:'Vyanzo', search:'Jina au msimbo', example:'Mfano: Kilimahewa', archiveExample:'Mfano: Arusha', zanzibarLabel:'Zanzibar 2025',
   level:'Ngazi', dataset:'Seti ya data', apply:'Tafuta', reset:'Ondoa vichujio', results:'Matokeo', api:'API', name:'Jina',
   type:'Aina', parent:'Eneo mama', id:'Msimbo', previous:'Nyuma', next:'Mbele', open:'Fungua JSON', copyUrl:'Nakili URL',
   copyCurl:'Nakili cURL', copyJson:'Nakili JSON', response:'Jibu', dataFile:'Chanzo cha data', crosscheck:'Orodha ya serikali ya Zanzibar', sourceJson:'Vyanzo (JSON)',
@@ -19,7 +19,7 @@ const sw = {
 };
 const en = {
   dataQuery:'Location query', viewPanels:'Select view', hierarchy:'Place hierarchy', apiUrl:'API GET URL', apiJson:'API JSON response', scope:'Zanzibar only. New Mainland records are not published here.',
-  skip:'Skip to search', title:'Query Tanzania locations', sources:'Sources', search:'Name or ID', example:'Example: Arusha',
+  skip:'Skip to search', title:'Query Tanzania locations', sources:'Sources', search:'Name or ID', example:'Example: Kilimahewa', archiveExample:'Example: Arusha', zanzibarLabel:'Zanzibar 2025',
   level:'Level', dataset:'Dataset', apply:'Search', reset:'Clear filters', results:'Results', api:'API', name:'Name',
   type:'Type', parent:'Parent', id:'ID', previous:'Back', next:'Next', open:'Open JSON', copyUrl:'Copy URL',
   copyCurl:'Copy cURL', copyJson:'Copy JSON', response:'Response', dataFile:'Data source', crosscheck:'Zanzibar government reference chart', sourceJson:'Sources (JSON)',
@@ -75,7 +75,7 @@ function sourceOptions() {
   if (!sources.length) {
     $('dataset').replaceChildren(new Option(t('loading'),state.source)); $('dataset').disabled=true;
   } else {
-    $('dataset').replaceChildren(...sources.map(s=>new Option(s.title[locale],s.id)));
+    $('dataset').replaceChildren(...sources.map(s=>new Option(s.id===empty.source?t('zanzibarLabel'):s.title[locale],s.id)));
     if (!selectedSource()) $('dataset').append(new Option(state.source,state.source));
     $('dataset').disabled=false; $('dataset').value=state.source;
   }
@@ -155,6 +155,7 @@ function draw() {
   document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=t(el.dataset.t);});
   document.querySelectorAll('[data-label]').forEach(el=>{el.setAttribute('aria-label',t(el.dataset.label));});
   document.querySelectorAll('[data-placeholder]').forEach(el=>{el.placeholder=t(el.dataset.placeholder);});
+  $('search').placeholder=t(state.source==='legacy'?'archiveExample':'example');
   $('language').textContent=locale==='sw'?'English':'Kiswahili';$('language').lang=locale==='sw'?'en':'sw';
   $('endpoint').value=window.location.origin+endpoint;
   $('open-json').href=endpoint;
