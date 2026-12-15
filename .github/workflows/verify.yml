@@ -20,3 +20,4 @@ jobs:
       - run: python manage.py check
       - run: python manage.py test -v 2
       - run: node --check geodataapi/site/geo.3.js
+      - run: node --check geodataapi/site/query.1.js

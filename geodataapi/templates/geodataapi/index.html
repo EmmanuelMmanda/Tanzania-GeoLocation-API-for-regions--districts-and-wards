@@ -1,108 +1,63 @@
 <!doctype html>
 <html lang="sw">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Chagua mkoa, wilaya na kata. Tazama majina ya maeneo ya Tanzania au tumia API kwenye programu yako.">
-  <meta name="theme-color" content="#163b30">
-  <title>Tanzania Geo-Data · Tafuta eneo</title>
-  <link rel="canonical" href="https://tzgeodata.vercel.app/explore/">
-  <link rel="icon" href="/geo-assets/icon.svg" type="image/svg+xml">
-  <link rel="preload" href="/geo-assets/figtree.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/geo-assets/geo.1.css">
-  <script src="/geo-assets/geo.3.js" defer></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Tafuta, chuja na hoji orodha za maeneo ya Tanzania. Tazama majibu ya API na nakili ombi.">
+<title>Tanzania Geo-Data · Hoji data</title>
+<link rel="canonical" href="https://tzgeodata.vercel.app/explore/">
+<link rel="icon" href="/geo-assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/geo-assets/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/geo-assets/query.1.css"><script src="/geo-assets/query.1.js" defer></script>
 </head>
 <body>
-  <a class="skip" href="#explorer" data-t="skip">Ruka hadi kwenye utafutaji</a>
-  <header class="top">
-    <div class="wrap top-inner">
-      <a class="brand" href="/explore/"><img src="/geo-assets/icon.svg" alt="" width="39" height="39"><span>Tanzania<span class="brand-light"> Geo-Data</span></span></a>
-      <nav aria-label="Navigation">
-        <a href="#explorer" data-t="browse">Tafuta eneo</a>
-        <a href="#developers" data-t="developers">Kwa watengenezaji</a>
-      </nav>
-      <button type="button" id="language" class="lang" lang="en">English</button>
+<a class="skip" href="#query" data-t="skip">Ruka hadi kwenye utafutaji</a>
+<header class="bar">
+  <div class="shell brandbar">
+    <a class="brand" href="/explore/"><img src="/geo-assets/icon.svg" alt="" width="34" height="34">Tanzania Geo-Data</a>
+    <button class="quiet" id="sources-open" type="button" data-t="sources">Vyanzo</button>
+    <a class="gh" href="https://github.com/EmmanuelMmanda/Tanzania-GeoLocation-API-for-regions--districts-and-wards">GitHub</a>
+    <button class="quiet lang" id="language" type="button" lang="en">English</button>
+  </div>
+</header>
+<main class="shell" id="query">
+  <div class="title"><h1 data-t="title">Hoji data za maeneo</h1><a class="source-label" href="#source-panel" id="source-badge"></a></div>
+  <p class="scope-line" id="scope-line" data-t="scope">Zanzibar pekee. Data mpya za Bara hazijachapishwa hapa.</p>
+  <form id="filters" class="filters">
+    <label class="find"><span data-t="search">Jina au msimbo</span><input id="search" name="q" type="search" maxlength="80" autocomplete="off" placeholder="Mfano: Kilimahewa" data-placeholder="example"></label>
+    <label><span data-t="level">Ngazi</span><select id="kind" name="type"></select></label>
+    <label><span data-t="dataset">Seti ya data</span><select id="dataset" name="source"></select></label>
+    <div class="filter-actions"><button type="submit" class="primary" data-t="apply">Tafuta</button><button id="reset" type="button" class="quiet" data-t="reset">Ondoa vichujio</button></div>
+  </form>
+  <section class="work" aria-label="Utafutaji wa maeneo" data-label="dataQuery">
+    <div class="mobile-view" aria-label="Chagua sehemu ya kuonyesha" data-label="viewPanels">
+      <button id="table-tab" class="active" type="button" aria-pressed="true" data-t="results">Matokeo</button>
+      <button id="api-tab" type="button" aria-pressed="false" data-t="api">API</button>
     </div>
-  </header>
-  <main>
-    <section class="hero">
-      <div class="wrap hero-body">
-        <div>
-          <p class="eyebrow"><span class="flag" aria-hidden="true"></span><span data-t="kicker">MWONGOZO WA MAENEO</span></p>
-          <h1 data-t="headline">Tafuta eneo nchini Tanzania</h1>
-          <p class="lead" data-t="lede">Anza na mkoa, chagua wilaya, kisha angalia kata zinazopatikana kwenye orodha hii.</p>
-        </div>
-        <div class="atlas" aria-hidden="true">
-          <svg viewBox="0 0 440 250" fill="none">
-            <defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 0 20 L 0 0 20 0" stroke="#a7c5a6" stroke-opacity=".16"/></pattern></defs>
-            <rect x="0" y="0" width="440" height="250" fill="url(#grid)"/>
-            <path d="M2 169c86-57 164-133 234-94 48 27 15 54 104 50 29-1 58-17 102-56M1 190c83-54 179-130 238-92 38 25 12 57 88 48 47-6 68-20 117-55M2 210c84-52 181-123 235-87 27 18 14 50 73 48 58-2 96-43 134-50M3 229c80-47 181-108 232-79 29 17 18 43 65 47 51 4 113-46 142-49M41 250c75-44 156-98 190-69 22 19 24 39 66 39 52 0 101-34 145-53" stroke="#a7c5a6" stroke-opacity=".56"/>
-            <path d="M252 84h127M299 36v139" stroke="#f8da8b" stroke-opacity=".45" stroke-dasharray="6 6"/>
-            <circle cx="299" cy="85" r="35" stroke="#f8da8b" stroke-opacity=".45"/>
-            <circle cx="299" cy="85" r="21" stroke="#f8da8b" stroke-opacity=".55"/>
-            <circle cx="299" cy="85" r="8" fill="#f8da8b"/>
-            <path d="M23 28v13m-6-6h12m382 180v13m-6-6h12" stroke="#f8da8b" stroke-opacity=".65"/>
-          </svg>
-        </div>
+    <section class="results" aria-labelledby="results-title" id="table-view">
+      <div class="panel-heading"><h2 id="results-title" data-t="results">Matokeo</h2><span id="count" class="muted" aria-live="polite"></span></div>
+      <nav id="trail" class="trail" aria-label="Mpangilio wa maeneo" data-label="hierarchy"></nav>
+      <p id="state" class="state" role="status"></p>
+      <div id="notice" class="notice" hidden><span id="notice-text"></span> <a id="notice-link" href="https://www.nbs.go.tz/statistics/subtopic/administrative-reports" data-t="reference">Rejea rasmi</a></div>
+      <div id="table-wrap" class="table-wrap" tabindex="0" role="region" aria-labelledby="results-title">
+        <table><thead><tr><th scope="col" data-t="name">Jina</th><th scope="col" data-t="type">Aina</th><th scope="col" data-t="parent">Eneo mama</th><th scope="col" data-t="id">Msimbo</th></tr></thead><tbody id="rows"></tbody></table>
       </div>
+      <div class="pagination"><button id="previous" type="button" class="quiet" disabled data-t="previous">Nyuma</button><button id="next" type="button" class="quiet" disabled data-t="next">Mbele</button></div>
     </section>
-    <div class="wrap content">
-      <section class="workbench" id="explorer" aria-labelledby="picker-title">
-        <div class="picker">
-          <h2 id="picker-title" data-t="select">Chagua eneo</h2>
-          <div class="fields">
-            <div><label for="region"><span class="step">1</span><span data-t="region">Mkoa</span></label><select id="region" disabled aria-describedby="status"><option>Inapakia…</option></select></div>
-            <div><label for="district"><span class="step">2</span><span data-t="district">Wilaya</span></label><select id="district" disabled aria-describedby="status"><option>Chagua mkoa kwanza</option></select></div>
-            <div><label for="ward"><span class="step">3</span><span data-t="ward">Kata</span></label><select id="ward" disabled aria-describedby="status"><option>Chagua wilaya kwanza</option></select></div>
-          </div>
-          <div class="feedback"><p id="status" role="status"></p><button id="retry" type="button" class="text-button" hidden data-t="retry">Jaribu tena</button></div>
-          <noscript><p>Washa JavaScript ili kuchagua eneo. <a href="/api/v2/regions/">Fungua orodha ya mikoa katika JSON.</a></p></noscript>
-        </div>
-        <aside class="result" aria-labelledby="selection-title">
-          <h3 id="selection-title" data-t="selection">Eneo ulilochagua</h3>
-          <div class="result-path" id="path">
-            <span data-t="noSelection">Hakuna eneo lililochaguliwa.</span>
-          </div>
-          <p class="muted" id="place-detail" data-t="go">Chagua mkoa ili kuanza.</p>
-          <p class="small muted" id="coverage-notice" hidden><span id="coverage-text"></span> <a id="coverage-source" href="https://www.nbs.go.tz/statistics/subtopic/administrative-reports" data-t="coverageReference">Angalia ripoti rasmi</a></p>
-          <button type="button" id="copy-link" class="secondary" disabled data-t="copyLink">Nakili kiungo cha eneo</button>
-          <details class="source">
-            <summary data-t="aboutData">Kuhusu orodha hii</summary>
-            <p data-t="sourceDesc">Hizi ni rekodi za mradi za Aprili 2023, si rejista rasmi ya sasa. Tarehe ya ukusanyaji haijathibitishwa. Hakuna ramani za mipaka au anwani kamili.</p>
-            <p data-t="sourceCare">Kata zisizo na uhusiano wazi hazijaunganishwa kwa kukisia. Tumia taarifa rasmi kwa maamuzi yanayohitaji majina ya sasa.</p>
-            <p id="source-counts"></p>
-            <div class="source-links">
-              <a href="https://github.com/EmmanuelMmanda/Tanzania-GeoLocation-API-for-regions--districts-and-wards/tree/14ee8bef2781101ff3c5f42a95a0959f4c8081fe/geodataapi/Countries/Tanzania" data-t="source">Rekodi za mradi</a>
-              <a href="https://www.nbs.go.tz/statistics/subtopic/administrative-reports" data-t="nbs">Ripoti rasmi za NBS (2022)</a>
-            </div>
-          </details>
-        </aside>
-      </section>
-      <section class="utility" id="developers" aria-labelledby="developer-title">
-        <details id="developer-open">
-          <summary>
-            <div><h2 id="developer-title" data-t="developers">Kwa watengenezaji</h2><p class="muted" data-t="apiHelp">Fungua ombi la API, nakili mfano, au tumia kichagua eneo kwenye fomu yako.</p></div>
-            <span class="disclosure" aria-hidden="true"></span>
-          </summary>
-          <div class="dev-body">
-            <article>
-              <header class="dev-row"><h3 data-t="currentRequest">Ombi la API</h3><span class="method">GET</span></header>
-              <label for="request-url" class="sr-only" data-t="currentRequest">Ombi la API</label>
-              <input id="request-url" class="code-field" type="text" value="/api/v2/regions/" readonly>
-              <div class="action"><button type="button" id="copy-request" class="secondary" data-t="copyCurl">Nakili curl</button><a id="open-json" href="/api/v2/regions/" data-t="openJson">Fungua JSON</a></div>
-              <pre aria-label="JSON" id="response"></pre>
-            </article>
-            <article>
-              <header class="dev-row"><h3 data-t="component">Kichagua eneo kinachoweza kutumika tena</h3></header>
-              <p class="muted" data-t="componentHelp">Mfano wa HTML na JavaScript kwa fomu za usajili, maeneo ya huduma na uwasilishaji.</p>
-              <div class="action"><a class="secondary" href="/geo-assets/location-picker.html" download="location-picker.html" data-t="download">Pakua mfano wa HTML</a><button class="text-button" type="button" id="copy-component" data-t="copyHtml">Nakili HTML</button></div>
-              <p class="small muted" data-t="apiNote">API v1 bado ipo kwa programu zilizoiunganisha. Kwa kazi mpya, tumia API v2 inayotambua mkoa na wilaya kwa pamoja.</p>
-            </article>
-          </div>
-        </details>
-      </section>
-    </div>
-  </main>
-  <footer class="wrap bottom"><span>Tanzania Geo-Data</span><a href="/api/v2/metadata/" data-t="dataVersion">Toleo na chanzo cha data</a><a href="https://github.com/EmmanuelMmanda/Tanzania-GeoLocation-API-for-regions--districts-and-wards">GitHub</a></footer>
-</body>
-</html>
+    <aside class="api" id="api-view" aria-labelledby="api-title">
+      <div class="panel-heading"><h2 id="api-title" data-t="api">API</h2><span class="status" id="response-code">–</span></div>
+      <label class="api-url"><span>GET</span><input id="endpoint" type="text" aria-label="URL ya ombi la GET" data-label="apiUrl" readonly value="/api/v3/places/"></label>
+      <div class="api-actions"><a id="open-json" class="quiet" href="/api/v3/places/" data-t="open">Fungua JSON</a><button id="copy-url" type="button" class="quiet" data-t="copyUrl">Nakili URL</button><button id="copy-curl" type="button" class="quiet" data-t="copyCurl">Nakili cURL</button></div>
+      <div class="response-head"><span data-t="response">Jibu</span><button id="copy-json" type="button" disabled class="code-copy" data-t="copyJson">Nakili JSON</button></div>
+      <pre id="response" tabindex="0" aria-label="Jibu la JSON" data-label="apiJson"></pre>
+      <p id="copy-note" class="muted copy-note" role="status"></p>
+    </aside>
+  </section>
+  <details id="source-panel" class="sources">
+    <summary data-t="sources">Vyanzo</summary>
+    <div class="source-body"><p id="source-status"></p><p id="source-version" class="muted"></p><a id="source-origin" href="/api/v3/sources/" data-t="dataFile">Chanzo cha data</a>
+    <a id="source-crosscheck" href="/api/v3/sources/" hidden data-t="crosscheck">Orodha ya serikali ya Zanzibar</a>
+    <div class="ref-links" id="references"></div><a href="/geo-assets/location-picker.html" download data-t="html">Pakua kichagua eneo cha HTML (API v2)</a> <a href="/api/v3/sources/" data-t="sourceJson">Vyanzo (JSON)</a></div>
+  </details>
+  <noscript><p>Washa JavaScript ili kuchuja matokeo. <a href="/api/v3/places/">Fungua API (JSON).</a></p></noscript>
+</main>
+</body></html>

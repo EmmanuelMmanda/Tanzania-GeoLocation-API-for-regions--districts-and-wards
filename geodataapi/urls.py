@@ -1,5 +1,6 @@
 from django.urls import path
 from . import views as v
+from . import query_views as q
 
 urlpatterns = [
     path("", v.index),
@@ -14,4 +15,7 @@ urlpatterns = [
     path("api/v2/regions/<slug:region>/districts/", v.v2_districts),
     path("api/v2/regions/<slug:region>/districts/<slug:district>/wards/", v.v2_wards),
     path("api/v2/metadata/", v.metadata),
+    path("api/v3/sources/", q.source_list),
+    path("api/v3/places/", q.place_list),
+    path("api/v3/places/<str:place_id>/", q.place_detail),
 ]
