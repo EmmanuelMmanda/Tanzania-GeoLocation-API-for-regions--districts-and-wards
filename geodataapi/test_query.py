@@ -44,7 +44,7 @@ class QueryAPI(SimpleTestCase):
 
     def test_sources_are_explicit_and_not_machine_imports(self):
         result = self.client.get("/api/v3/sources/").json()
-        self.assertEqual(result["defaultSource"], "zanzibar-election-2025")
+        self.assertEqual(result["defaultSource"], "tanzania")
         current = next(s for s in result["sources"] if s["id"] == "legacy")
         self.assertEqual(current["id"], "legacy")
         self.assertEqual(current["status"], "historical")
@@ -52,9 +52,29 @@ class QueryAPI(SimpleTestCase):
         self.assertTrue(any(ref["url"] == "https://napa.mawasiliano.go.tz/" for ref in result["referenceLinks"]))
         self.assertEqual(self.get(source="2026").status_code, 404)
         unqualified = self.client.get(self.api).json()
-        self.assertEqual((unqualified["source"], unqualified["total"]), ("zanzibar-election-2025", 5))
-        self.assertTrue(all(p["zone"] == "zanzibar" for p in unqualified["places"]))
-        self.assertEqual(self.client.get(self.api, {"q": "Baraa"}).json()["total"], 0)
+        self.assertEqual((unqualified["source"], unqualified["total"]), ("tanzania", 31))
+        self.assertEqual([p["zone"] for p in unqualified["places"]], ["mainland"]*26 + ["zanzibar"]*5)
+        self.assertEqual(self.client.get(self.api, {"zone": "zanzibar"}).json()["total"], 5)
+        self.assertEqual(self.client.get(self.api, {"zone": "mainland"}).json()["total"], 26)
+        self.assertEqual(self.client.get(self.api, {"zone": "other"}).status_code, 400)
+        page = self.client.get(self.api, {"limit": 2}).json()
+        self.assertEqual(self.client.get(self.api, {"limit": 2, "zone": "mainland", "cursor": page["next"]}).status_code, 400)
+
+    def test_national_hierarchy(self):
+        def query(**args):
+            return self.client.get(self.api, args).json()
+        self.assertEqual(indexes()["tanzania"].source["counts"],
+                         {"region": 31, "district": 150, "ward": 3956, "wadi": 110, "shehia": 388})
+        dar = query(parent="r:dar-es-salaam")
+        self.assertEqual({p["name"]: query(parent=p["id"])["total"] for p in dar["places"]},
+                         {"Kinondoni": 20, "Ilala": 36, "Temeke": 23, "Kigamboni": 9, "Ubungo": 14})
+        self.assertEqual(query(parent="d:dar-es-salaam:kinondoni", q="Kunduchi")["total"], 1)
+        self.assertEqual(query(parent="d:dar-es-salaam:kinondoni", q="Ubungo")["total"], 0)
+        self.assertEqual(query(parent="d:arusha:arusha", q="Baraa")["total"], 1)
+        self.assertEqual(query(parent="d:mbeya:mbeya", q="Tembela")["total"], 2)
+        self.assertEqual(self.client.get(self.api, {"parent": "r:arusha", "zone": "zanzibar"}).status_code, 400)
+        island = query(q="Kilimahewa Bondeni", zone="zanzibar")["places"][0]
+        self.assertEqual([p["type"] for p in query(parent=island["parentId"])["path"]], ["region", "district", "wadi"])
 
     def test_queries_are_bounded_accepted_gets_only_and_exact_filter_cursor_scoping(self):
         self.assertEqual(self.get(q="q"*81).status_code, 400)

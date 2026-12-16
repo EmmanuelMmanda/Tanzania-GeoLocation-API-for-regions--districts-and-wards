@@ -1,6 +1,12 @@
 # Updating place data
 
-A data update is a new release, not an edit to records that integrations may have stored. The active query uses the latest reviewed source identifier. Archived names are available only when a caller selects an archive or explicitly requests the original v1/v2 API.
+The default Tanzania index combines two dated sources. The 2023 project list remains available to existing applications through v1, v2 and the original explicit v3 source parameter.
+
+## Tanzania Mainland
+
+The [National Bureau of Statistics, 2022 Population and Housing Census, Tanzania Wards](https://www.nbs.go.tz/statistics/topic/gis) is the source for 26 Mainland regions, 139 districts and 3,956 wards across 184 council paths. [ZIP](https://www.nbs.go.tz/uploads/statistics/documents/en-1714652282-TANZANIA_2022PHC_WARD_SHAPEFILES.zip), SHA-256 a81eecf5021d1904d2d57a3c5ea40b8c3f538cd5b227e8d68a302653a6d1466e.
+
+The independent name index in geodataapi/data/mainland-phc.json uses records with region codes 01–26, grouped by region, district, council and ward. Only factual names and relationships are included, not geometry or source files. No general distribution licence for the original data is implied. Display spelling repairs: Halmashuari → Halmashauri; Mbamba_Bay → Mbamba Bay. IDs include the council when distinguishing same-name wards. Do not merge on name or numeric ward code alone.
 
 ## Zanzibar election 2025
 
@@ -23,7 +29,7 @@ The current normalized rows and source metadata are committed in `geodataapi/dat
 1. Verify the actual effective and publication dates, publisher, reuse terms, covered areas and administrative types. A postal list, election roll, old census, or current aggregate of administrative counts is not interchangeable with the current source for voter units or a row-level administrative register.
 2. Document exclusions and parent semantics. Normalize identifiers from the source keys, not name similarity. Compare additions, changes and retirements against the previous compatible source. Keep unresolved names out of the new source, and state why in its coverage.
 3. Add the new source metadata and independently checked records to the manifest with another stable source ID. Keep release-specific data separate; do not combine electoral wadi with civic kata under one identifier. Before changing the active source, update both the browser and server default, check date and scope display, and run source-isolation tests. An absent active source must not trigger historical fallback.
-4. Verify the exact preview: representative paths, duplicate labels, API and browser pagination, source attribution, legacy contract, and mobile desktop parity. Release on the existing deployment. Keep the preceding deployment available for rollback.
+4. Verify the exact preview: representative paths, duplicate labels, API and browser pagination, source attribution, v1 and v2 contracts, and mobile desktop parity. Release on the existing deployment. Keep the preceding deployment available for rollback.
 
 ## Mainland coverage
 

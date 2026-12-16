@@ -1,42 +1,42 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const sw = {
-  dataQuery:'Utafutaji wa maeneo', viewPanels:'Chagua sehemu ya kuonyesha', hierarchy:'Mpangilio wa maeneo', apiUrl:'URL ya ombi la GET', apiJson:'Jibu la JSON', scope:'Zanzibar pekee. Data mpya za Bara hazijachapishwa hapa.',
-  skip:'Ruka hadi kwenye utafutaji', title:'Hoji data za maeneo', sources:'Vyanzo', search:'Jina au msimbo', example:'Mfano: Kilimahewa', archiveExample:'Mfano: Arusha', zanzibarLabel:'Zanzibar 2025',
-  level:'Ngazi', dataset:'Seti ya data', apply:'Tafuta', reset:'Ondoa vichujio', results:'Matokeo', api:'API', name:'Jina',
-  type:'Aina', parent:'Eneo mama', id:'Msimbo', previous:'Nyuma', next:'Mbele', open:'Fungua JSON', copyUrl:'Nakili URL',
-  copyCurl:'Nakili cURL', copyJson:'Nakili JSON', response:'Jibu', dataFile:'Chanzo cha data', crosscheck:'Orodha ya serikali ya Zanzibar', sourceJson:'Vyanzo (JSON)',
-  html:'Pakua kichagua eneo cha HTML (API v2)', reference:'Rejea rasmi', all:'Ngazi zote', region:'Mkoa', district:'Wilaya',
+  dataQuery:'Utafutaji wa maeneo', viewPanels:'Chagua sehemu ya kuonyesha', hierarchy:'Mpangilio wa maeneo', apiUrl:'URL ya ombi la GET', apiJson:'Jibu la JSON', national:'Tanzania yote', mainland:'Tanzania Bara', zanzibar:'Zanzibar', dates:'Sensa 2022 · Uchaguzi Zanzibar 2025', combined:'Tanzania Bara: Sensa ya Watu na Makazi ya 2022 (NBS). Zanzibar: Tangazo la Uchaguzi Na. 71 la 9 Julai 2025.',
+  skip:'Ruka hadi kwenye utafutaji', title:'Tafuta eneo', sources:'Vyanzo', search:'Jina au msimbo', example:'Mfano: Kinondoni',
+  level:'Ngazi', dataset:'Eneo', apply:'Tafuta', reset:'Ondoa vichujio', results:'Matokeo', api:'API', name:'Jina',
+  type:'Aina', parent:'Ndani ya', id:'Msimbo', previous:'Nyuma', next:'Mbele', open:'Fungua JSON', copyUrl:'Nakili URL',
+  copyCurl:'Nakili cURL', copyJson:'Nakili JSON', response:'Jibu', dataFile:'Chanzo cha data', crosscheck:'Zanzibar · Tangazo Na. 71', sourceJson:'Vyanzo (JSON)',
+  html:'Pakua kichagua eneo cha HTML (API v3)', reference:'Rejea rasmi', all:'Ngazi zote', region:'Mkoa', district:'Wilaya',
   council:'Halmashauri', ward:'Kata', wadi:'Wadi ya uchaguzi', ward_shehia:'Kata / shehia', 'ward-area':'Kata / shehia', shehia:'Shehia', locality:'Kijiji / mtaa',
   village:'Kijiji', mtaa:'Mtaa', start:'Tanzania', loading:'Inapakia…', noRows:'Hakuna matokeo kwa vichujio hivi.',
   notPublished:'Ngazi hii haipatikani katika seti hii ya data.', ambiguous:'Kuna rekodi zinazofanana. Uhusiano wake haujathibitishwa.',
   missing:'Hakuna rekodi zilizounganishwa na eneo hili katika seti hii.', notFound:'Eneo au seti ya data haipo. Ondoa vichujio uanze upya.',
   failed:'Ombi limeshindwa. Angalia muunganisho kisha ujaribu tena.', copied:'Imenakiliwa.', copyError:'Haikunakiliwa.',
   disputed:'Wete na Micheweni hazijaunganishwa hapa. Rekodi za mradi zinapingana na ripoti rasmi kuhusu mkoa wake.',
-  historical:'Rekodi za kihistoria; si rejista rasmi ya sasa. Tarehe ya ukusanyaji haijathibitishwa.',
+  historical:'Ilichapishwa 7 Aprili 2023. Tarehe ya ukusanyaji haijathibitishwa.',
   electoral:'Orodha ya uchaguzi wa Zanzibar, si rejista ya sasa ya utawala wa Tanzania.',
   effective:'Tarehe ya data', sourceDate:'Tarehe ya kuchapishwa', partial:'Ina sehemu ya maeneo', readOnly:'Ombi la kusoma data',
 };
 const en = {
-  dataQuery:'Location query', viewPanels:'Select view', hierarchy:'Place hierarchy', apiUrl:'API GET URL', apiJson:'API JSON response', scope:'Zanzibar only. New Mainland records are not published here.',
-  skip:'Skip to search', title:'Query Tanzania locations', sources:'Sources', search:'Name or ID', example:'Example: Kilimahewa', archiveExample:'Example: Arusha', zanzibarLabel:'Zanzibar 2025',
-  level:'Level', dataset:'Dataset', apply:'Search', reset:'Clear filters', results:'Results', api:'API', name:'Name',
+  dataQuery:'Location query', viewPanels:'Select view', hierarchy:'Place hierarchy', apiUrl:'API GET URL', apiJson:'API JSON response', national:'All Tanzania', mainland:'Mainland', zanzibar:'Zanzibar', dates:'Census 2022 · Zanzibar elections 2025', combined:'Mainland: National Bureau of Statistics, 2022 Population and Housing Census. Zanzibar: Electoral Notice 71 of 9 July 2025.',
+  skip:'Skip to search', title:'Find a place', sources:'Sources', search:'Name or ID', example:'Example: Kinondoni',
+  level:'Level', dataset:'Area', apply:'Search', reset:'Clear filters', results:'Results', api:'API', name:'Name',
   type:'Type', parent:'Parent', id:'ID', previous:'Back', next:'Next', open:'Open JSON', copyUrl:'Copy URL',
-  copyCurl:'Copy cURL', copyJson:'Copy JSON', response:'Response', dataFile:'Data source', crosscheck:'Zanzibar government reference chart', sourceJson:'Sources (JSON)',
-  html:'Download the HTML picker (API v2)', reference:'Official reference', all:'All levels', region:'Region', district:'District',
+  copyCurl:'Copy cURL', copyJson:'Copy JSON', response:'Response', dataFile:'Data source', crosscheck:'Zanzibar · Notice 71', sourceJson:'Sources (JSON)',
+  html:'Download the HTML picker (API v3)', reference:'Official reference', all:'All levels', region:'Region', district:'District',
   council:'Council', ward:'Ward', wadi:'Electoral wadi', ward_shehia:'Ward / shehia', 'ward-area':'Ward / shehia', shehia:'Shehia', locality:'Village / mtaa',
   village:'Village', mtaa:'Mtaa', start:'Tanzania', loading:'Loading…', noRows:'No results match these filters.',
   notPublished:'This level is not published in the selected dataset.', ambiguous:'Some labels match more than one record. The relationship is not verified.',
   missing:'No rows are linked to this place in the selected dataset.', notFound:'This place or source is not available. Clear filters to start again.',
   failed:'Request failed. Check your connection and retry.', copied:'Copied.', copyError:'Could not copy.',
   disputed:'Wete and Micheweni are not linked here. Project records and the official report disagree about the parent region.',
-  historical:'Historical project records, not a current official register. Collection date is unverified.',
+  historical:'Published 7 April 2023. Collection date unknown.',
   electoral:'Zanzibar electoral list, not a current nationwide administrative register.',
   effective:'Data effective date', sourceDate:'Published', partial:'Partial geographic coverage', readOnly:'Read-only request',
 };
-const kinds = ['', 'region','district','council','ward-area','wadi','shehia','locality','village','mtaa'];
-const fields = ['source','parent','type','q','cursor','record'];
-const empty = {source:'zanzibar-election-2025',parent:'',type:'',q:'',cursor:'',record:''};
+const kinds = ['', 'region','district','ward','wadi','shehia'];
+const fields = ['source','zone','parent','type','q','cursor','record'];
+const empty = {source:'tanzania',zone:'',parent:'',type:'',q:'',cursor:'',record:''};
 const API = '/api/v3/places/';
 const refs = '/api/v3/sources/';
 let locale='sw', sources=[], sourceLinks=[], data=null, reply=null, code=null, pending=false, error='', task=null, message='';
@@ -63,29 +63,32 @@ function urlFor(s) {
 }
 function requestPath(s) {
   const query = new URLSearchParams({source:s.source});
-  if (!s.record) ['parent','type','q','cursor'].forEach(k=>{if(s[k])query.set(k,s[k]);});
+  if (!s.record) ['zone','parent','type','q','cursor'].forEach(k=>{if(s[k])query.set(k,s[k]);});
   return API+(s.record?encodeURIComponent(s.record)+'/':'')+'?'+query;
 }
 function selectedSource() { return sources.find(s => s.id===state.source); }
 function sourceOptions() {
-  const labels = kinds.map(v=>new Option(t(v||'all'),v));
-  $('kind').replaceChildren(...labels);
-  if (state.type && !kinds.includes(state.type)) $('kind').append(new Option(t(state.type),state.type));
-  $('kind').value=state.type;
-  if (!sources.length) {
-    $('dataset').replaceChildren(new Option(t('loading'),state.source)); $('dataset').disabled=true;
-  } else {
-    $('dataset').replaceChildren(...sources.map(s=>new Option(s.id===empty.source?t('zanzibarLabel'):s.title[locale],s.id)));
-    if (!selectedSource()) $('dataset').append(new Option(state.source,state.source));
-    $('dataset').disabled=false; $('dataset').value=state.source;
+  let choices = kinds;
+  if (state.parent) {
+    choices = [''];
+  } else if (state.zone==='mainland') {
+    choices = ['', 'region','district','ward'];
+  } else if (state.zone==='zanzibar') {
+    choices = ['', 'region','district','wadi','shehia'];
   }
+  $('kind').replaceChildren(...choices.map(v=>new Option(t(v||'all'),v)));
+  if (state.type && !choices.includes(state.type)) $('kind').append(new Option(t(state.type),state.type));
+  $('kind').value=state.type;
+  $('kind').disabled=Boolean(state.parent && !state.type);
+  $('dataset').replaceChildren(...['','mainland','zanzibar'].map(v=>new Option(t(v||'national'),v)));
+  $('dataset').value=state.source==='zanzibar-election-2025'?'zanzibar':state.zone;
 }
 function showSource() {
   const current=selectedSource();
-  $('scope-line').hidden=state.source!==empty.source;
-  $('source-badge').textContent=current?current.title[locale]+(current.effectiveDate?' · '+current.effectiveDate:current.published?' · '+current.published:''):'';
-  $('source-status').textContent=current?t(current.status==='historical'||current.status==='electoral'?current.status:'partial'):'';
-  $('source-version').textContent=current?[current.version,current.effectiveDate?t('effective')+' '+current.effectiveDate:'',current.published?t('sourceDate')+' '+current.published:'',current.counts?Object.entries(current.counts).map(([key,count])=>count+' '+t(key)).join(', '):'',current.license||''].filter(Boolean).join(' · '):'';
+  $('source-badge').textContent=state.source===empty.source?t('dates'):current?current.title[locale]+' · '+current.published:'';
+  $('source-status').textContent=current?t(current.status):'';
+  $('source-version').textContent=current?.license||'';
+  $('source-origin').textContent=state.source===empty.source?'NBS · 2022':t('dataFile');
   $('source-origin').href=current?.sourceUrl||refs;
   $('source-crosscheck').hidden=!current?.corroborationUrl;
   $('source-crosscheck').href=current?.corroborationUrl||refs;
@@ -118,7 +121,7 @@ function drawRows() {
   const tbody=$('rows');tbody.replaceChildren();
   for (const row of (data?.places||[])) {
     const tr=document.createElement('tr');
-    const content=[row.name,t(row.type),row.parentName||'–',row.id];
+    const content=[row.name,t(row.type),row.parentName||t(row.zone),row.id];
     content.forEach((value,i)=>{
       const td=document.createElement('td');
       if(i!==0)td.textContent=value;
@@ -126,16 +129,21 @@ function drawRows() {
         const b=document.createElement('button');b.type='button';b.textContent=value;b.className='row-action';
         if(row.hasChildren||row.type==='region'||row.type==='district'||row.type==='council') {
           const hint=document.createElement('span');hint.textContent='›';hint.setAttribute('aria-hidden','true');b.append(hint);
-          b.addEventListener('click',()=>go({source:state.source,parent:row.id,type:'',q:'',cursor:'',record:''}));
+          b.addEventListener('click',()=>go({...state,parent:row.id,type:'',q:'',cursor:'',record:''}));
         } else b.addEventListener('click',()=>{go({...state,record:row.id});showApi('api');});
         td.append(b);
       }
       tr.append(td);
     });
+    if (row.id===state.record) tr.setAttribute('aria-selected','true');
+    if (row.councilName && data.places.some(other=>other.id!==row.id && other.name===row.name && other.parentId===row.parentId)) {
+      const note=document.createElement('small');note.textContent=row.councilName;tr.cells[0].append(note);
+    }
     tbody.append(tr);
   }
   const moved=data?.total?data.offset+data.places.length:0;
   $('count').textContent=data?.total ? (data.offset+1)+'–'+moved+' / '+data.total : data?'0':'';
+  $('previous').parentElement.hidden=!data?.previous&&!data?.next;
   $('previous').disabled=!data?.previous||pending;
   $('next').disabled=!data?.next||pending;
   const keys = {not_published:'notPublished',ambiguous:'ambiguous',missing:'missing',pemba_parent_dispute:'missing'};
@@ -155,7 +163,6 @@ function draw() {
   document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=t(el.dataset.t);});
   document.querySelectorAll('[data-label]').forEach(el=>{el.setAttribute('aria-label',t(el.dataset.label));});
   document.querySelectorAll('[data-placeholder]').forEach(el=>{el.placeholder=t(el.dataset.placeholder);});
-  $('search').placeholder=t(state.source==='legacy'?'archiveExample':'example');
   $('language').textContent=locale==='sw'?'English':'Kiswahili';$('language').lang=locale==='sw'?'en':'sw';
   $('endpoint').value=window.location.origin+endpoint;
   $('open-json').href=endpoint;
@@ -175,12 +182,14 @@ async function go(next, historyMode='push') {
   task?.abort();
   const active=new AbortController();
   task=active;
-  const keepData=Boolean(next.record&&data&&state.parent===next.parent&&state.source===next.source);
+  const keepData=Boolean(next.record&&data&&['parent','source','zone','type','q','cursor'].every(k=>state[k]===next[k]));
   state=next;
   if(historyMode==='push')window.history.pushState(null,'',urlFor(next));
   $('search').value=state.q;
   sourceOptions();
-  if(!keepData)data=null;
+  if(!keepData){data=null;$('table-wrap').scrollTop=0;}
+  $('response').scrollTop=0;
+  if(historyMode==='keep')showApi(state.record?'api':'table');
   pending=true;error='';message='';reply=null;code=null;endpoint=requestPath(next);draw();
   const base={...next,record:''};
   try {
@@ -211,11 +220,11 @@ async function copy(text) {
 }
 $('filters').addEventListener('submit',e=>{
   e.preventDefault();
-  go({...state,source:$('dataset').value||state.source,type:$('kind').value,q:$('search').value.trim(),cursor:'',record:''});
+  go({...state,type:$('kind').value,q:$('search').value.trim(),cursor:'',record:''});
 });
 $('kind').addEventListener('change',()=>go({...state,type:$('kind').value,q:$('search').value.trim(),cursor:'',record:''}));
-$('dataset').addEventListener('change',()=>go({...empty,source:$('dataset').value}));
-$('reset').addEventListener('click',()=>go({...empty,source:state.source}));
+$('dataset').addEventListener('change',()=>go({...empty,zone:$('dataset').value,q:$('search').value.trim()}));
+$('reset').addEventListener('click',()=>{showApi('table');go({...empty});});
 $('previous').addEventListener('click',()=>data?.previous&&go({...state,cursor:data.previous,record:''}));
 $('next').addEventListener('click',()=>data?.next&&go({...state,cursor:data.next,record:''}));
 $('table-tab').addEventListener('click',()=>showApi('table'));

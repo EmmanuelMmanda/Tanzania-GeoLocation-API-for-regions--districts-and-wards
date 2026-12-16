@@ -8,11 +8,11 @@ from datetime import date
 from functools import lru_cache
 from pathlib import Path
 
-from .catalog import PEMBA_REFERENCE, PEMBA_REGIONS, catalog, norm
+from .catalog import PEMBA_REFERENCE, PEMBA_REGIONS, catalog, ident, norm
 
 KINDS = frozenset({"region", "district", "council", "ward", "ward_shehia", "wadi", "shehia", "mtaa", "village"})
 PLACE_ID = re.compile(r"^[a-zA-Z0-9.:-]{1,110}$")
-DEFAULT_SOURCE = "zanzibar-election-2025"
+DEFAULT_SOURCE = "tanzania"
 DATA_RELEASES = Path(__file__).parent / "data" / "releases.json"
 ZANZIBAR = tuple(f"{prefix}-" for prefix in ("pemba", "unguja"))
 LEVEL_GROUPS = {"locality": {"mtaa", "village"}, "ward-area": {"ward", "ward_shehia", "shehia"}}
@@ -53,12 +53,51 @@ def legacy_data():
                     rows.append({"id": "w:" + region_id + ":" + district["id"] + ":" + suffix,
                                  "name": place, "type": kind, "parentId": district_id, "coverage": "not_published", "zone": zone})
     return {
-        "id": "legacy", "title": {"sw": "Kumbukumbu za mradi", "en": "Project archive"},
+        "id": "legacy", "title": {"sw": "Tanzania", "en": "Tanzania"},
         "version": legacy["version"], "published": legacy["sourceRepositoryDate"], "effectiveDate": None,
         "license": None, "sourceUrl": legacy["sourceUrl"], "status": "historical",
         "coverage": {"mainland": "partial", "zanzibar": "partial",
                      "levels": ["region", "district", "ward", "ward_shehia"]},
         "notices": [{"code": "pemba_parent_dispute", "regionIds": ["r:pemba-kaskazini", "r:pemba-kusini"], "sourceUrl": PEMBA_REFERENCE}],
+    }, rows
+
+
+def national_data(zanzibar):
+    """A single browse tree. Council membership qualifies a ward, not a district."""
+    tree = json.loads(DATA_RELEASES.with_name("mainland-phc.json").read_text(encoding="utf-8"))
+    rows = list(zanzibar.items.values())
+
+    def add(key, name, kind, parent=None, **fields):
+        rows.append({"id": key, "name": name, "type": kind, "parentId": parent,
+                     "coverage": "not_published" if kind == "ward" else "mapped",
+                     "zone": "mainland", **fields})
+
+    for region, districts in tree.items():
+        region_key = ident(region)
+        add("r:" + region_key, region, "region")
+        for district, councils in districts.items():
+            key = region_key + ":" + ident(district)
+            add("d:" + key, district, "district", "r:" + region_key)
+            for council, wards in councils.items():
+                for ward in wards:
+                    # Repeated names within a district can refer to different councils.
+                    suffix = hashlib.sha256((council + ":" + ward).encode()).hexdigest()[:12]
+                    add("w:" + key + ":" + suffix, ward, "ward", "d:" + key, councilName=council)
+
+    counts = defaultdict(int)
+    for row in rows:
+        counts[row["type"]] += 1
+    return {
+        "id": DEFAULT_SOURCE, "title": {"sw": "Tanzania", "en": "Tanzania"},
+        "version": "tz-phc2022-znz2025-r1", "status": "combined",
+        "published": None, "effectiveDate": None,
+        "sourceUrl": "https://www.nbs.go.tz/statistics/topic/gis",
+        "corroborationUrl": zanzibar.source["sourceUrl"],
+        "references": {"mainland": "Tanzania National Bureau of Statistics, 2022 Population and Housing Census, Tanzania Wards",
+                       "zanzibar": zanzibar.source["id"]},
+        "license": None, "counts": dict(counts),
+        "coverage": {"mainland": "census-2022", "zanzibar": zanzibar.source["coverage"]["zanzibar"],
+                     "levels": sorted(counts)},
     }, rows
 
 
@@ -87,9 +126,9 @@ class Index:
         for group in self.children.values():
             group.sort(key=self.sort)
 
-    @staticmethod
-    def sort(place):
-        return norm(place["name"]), place["id"]
+    def sort(self, place):
+        group = place["zone"] if self.source["id"] == DEFAULT_SOURCE else ""
+        return group, norm(place["name"]), place["id"]
 
     def breadcrumb(self, place_id):
         chain, seen = [], set()
@@ -132,11 +171,15 @@ def indexes():
             if not set(meta["coverage"]["levels"]) <= KINDS:
                 raise ValueError("Unknown release coverage level")
             result[meta["id"]] = Index(meta, item["rows"])
+    meta, rows = national_data(result["zanzibar-election-2025"])
+    result[DEFAULT_SOURCE] = Index(meta, rows)
     return result
 
 
-def cursor_key(index, parent, kind, query, limit):
+def cursor_key(index, parent, kind, query, limit, zone):
     fields = [index.source["id"], index.source["version"], parent, kind, query, limit]
+    if zone:
+        fields.append(zone)
     return hashlib.sha256(json.dumps(fields, ensure_ascii=False).encode()).hexdigest()[:20]
 
 
@@ -158,12 +201,14 @@ def offset_from(value, key):
     return int(fields[1])
 
 
-def places(index, parent, kind, query, size, page):
+def places(index, parent, kind, query, size, page, zone=""):
+    if zone not in ("", "mainland", "zanzibar") or (zone and parent and index.items[parent]["zone"] != zone):
+        raise ValueError("invalid_zone")
     if kind not in KINDS and kind not in LEVEL_GROUPS and kind:
         raise ValueError("unknown_level")
     wanted = LEVEL_GROUPS.get(kind, {kind})
     needle = norm(query)
-    key = cursor_key(index, parent, kind, needle, size)
+    key = cursor_key(index, parent, kind, needle, size, zone)
     offset = offset_from(page, key)
     source = index.source
     notice = index.notice(parent)
@@ -176,6 +221,8 @@ def places(index, parent, kind, query, size, page):
     if kind or needle:
         items = [item for item in items if (not kind or item["type"] in wanted) and
                  (not needle or needle in index.search[item["id"]])]
+    if zone:
+        items = [p for p in items if p["zone"] == zone]
     if offset and offset >= len(items):
         raise ValueError("invalid_cursor")
     rows = [index.view(item) for item in items[offset:offset + size]]

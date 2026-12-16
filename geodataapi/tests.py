@@ -13,7 +13,8 @@ class API(SimpleTestCase):
     def test_browser_html_can_use_stable_explore_path(self):
         for path in ('/', '/explore/'):
             r = self.client.get(path, HTTP_ACCEPT='text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8')
-            self.assertContains(r, 'Hoji data za maeneo')
+            self.assertContains(r, 'Tafuta eneo')
+            self.assertNotContains(r, 'Zanzibar pekee')
             self.assertIn("script-src 'self'", r['Content-Security-Policy'])
         self.assertEqual(self.client.get('/admin/').status_code, 404)
 
@@ -79,7 +80,7 @@ class API(SimpleTestCase):
         r = self.client.get('/geo-assets/location-picker.html')
         self.assertIn('attachment', r['Content-Disposition'])
         source = b''.join(r.streaming_content)
-        self.assertIn(b"https://tzgeodata.vercel.app/api/v2/", source)
+        self.assertIn(b"https://tzgeodata.vercel.app/api/v3/places/", source)
         self.assertIn(b'new AbortController()', source)
 
     def test_dar_and_all_five_zanzibar_regions_resolve_without_guessing(self):

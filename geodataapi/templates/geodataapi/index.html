@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Tafuta, chuja na hoji orodha za maeneo ya Tanzania. Tazama majibu ya API na nakili ombi.">
-<title>Tanzania Geo-Data · Hoji data</title>
+<title>Tanzania Geo-Data · Tafuta eneo</title>
 <link rel="canonical" href="https://tzgeodata.vercel.app/explore/">
 <link rel="icon" href="/geo-assets/icon.svg" type="image/svg+xml">
 <link rel="preload" href="/geo-assets/figtree.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/geo-assets/query.1.css"><script src="/geo-assets/query.1.js" defer></script>
+<link rel="stylesheet" href="/geo-assets/query.1.css?v=2"><script src="/geo-assets/query.1.js?v=2" defer></script>
 </head>
 <body>
 <a class="skip" href="#query" data-t="skip">Ruka hadi kwenye utafutaji</a>
@@ -20,12 +20,11 @@
   </div>
 </header>
 <main class="shell" id="query">
-  <div class="title"><h1 data-t="title">Hoji data za maeneo</h1><a class="source-label" href="#source-panel" id="source-badge"></a></div>
-  <p class="scope-line" id="scope-line" data-t="scope">Zanzibar pekee. Data mpya za Bara hazijachapishwa hapa.</p>
+  <div class="title"><h1 data-t="title">Tafuta eneo</h1><a class="source-label" href="#source-panel" id="source-badge"></a></div>
   <form id="filters" class="filters">
-    <label class="find"><span data-t="search">Jina au msimbo</span><input id="search" name="q" type="search" maxlength="80" autocomplete="off" placeholder="Mfano: Kilimahewa" data-placeholder="example"></label>
+    <label class="find"><span data-t="search">Jina au msimbo</span><input id="search" name="q" type="search" maxlength="80" autocomplete="off" placeholder="Mfano: Kinondoni" data-placeholder="example"></label>
     <label><span data-t="level">Ngazi</span><select id="kind" name="type"></select></label>
-    <label><span data-t="dataset">Seti ya data</span><select id="dataset" name="source"></select></label>
+    <label><span data-t="dataset">Eneo</span><select id="dataset" name="zone"></select></label>
     <div class="filter-actions"><button type="submit" class="primary" data-t="apply">Tafuta</button><button id="reset" type="button" class="quiet" data-t="reset">Ondoa vichujio</button></div>
   </form>
   <section class="work" aria-label="Utafutaji wa maeneo" data-label="dataQuery">
@@ -39,7 +38,7 @@
       <p id="state" class="state" role="status"></p>
       <div id="notice" class="notice" hidden><span id="notice-text"></span> <a id="notice-link" href="https://www.nbs.go.tz/statistics/subtopic/administrative-reports" data-t="reference">Rejea rasmi</a></div>
       <div id="table-wrap" class="table-wrap" tabindex="0" role="region" aria-labelledby="results-title">
-        <table><thead><tr><th scope="col" data-t="name">Jina</th><th scope="col" data-t="type">Aina</th><th scope="col" data-t="parent">Eneo mama</th><th scope="col" data-t="id">Msimbo</th></tr></thead><tbody id="rows"></tbody></table>
+        <table><thead><tr><th scope="col" data-t="name">Jina</th><th scope="col" data-t="type">Aina</th><th scope="col" data-t="parent">Ndani ya</th><th scope="col" data-t="id">Msimbo</th></tr></thead><tbody id="rows"></tbody></table>
       </div>
       <div class="pagination"><button id="previous" type="button" class="quiet" disabled data-t="previous">Nyuma</button><button id="next" type="button" class="quiet" disabled data-t="next">Mbele</button></div>
     </section>
@@ -56,7 +55,7 @@
     <summary data-t="sources">Vyanzo</summary>
     <div class="source-body"><p id="source-status"></p><p id="source-version" class="muted"></p><a id="source-origin" href="/api/v3/sources/" data-t="dataFile">Chanzo cha data</a>
     <a id="source-crosscheck" href="/api/v3/sources/" hidden data-t="crosscheck">Orodha ya serikali ya Zanzibar</a>
-    <div class="ref-links" id="references"></div><a href="/geo-assets/location-picker.html" download data-t="html">Pakua kichagua eneo cha HTML (API v2)</a> <a href="/api/v3/sources/" data-t="sourceJson">Vyanzo (JSON)</a></div>
+    <div class="ref-links" id="references"></div><a href="/geo-assets/location-picker.html?v=3" download data-t="html">Pakua kichagua eneo cha HTML (API v3)</a> <a href="/api/v3/sources/" data-t="sourceJson">Vyanzo (JSON)</a></div>
   </details>
   <noscript><p>Washa JavaScript ili kuchuja matokeo. <a href="/api/v3/places/">Fungua API (JSON).</a></p></noscript>
 </main>

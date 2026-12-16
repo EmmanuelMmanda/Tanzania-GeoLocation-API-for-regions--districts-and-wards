@@ -29,10 +29,11 @@ def place_list(request):
             return not_found()
         kind = value(request, "type", cap=20)
         query = value(request, "q", cap=80)
-        size_text = value(request, "limit", "25", 3)
+        size_text = value(request, "limit", "50" if source.source["id"] == DEFAULT_SOURCE else "25", 3)
         if not size_text.isascii() or not size_text.isdigit() or not 1 <= int(size_text) <= 100:
             raise ValueError("invalid_limit")
-        data = places(source, parent, kind, query, int(size_text), value(request, "cursor", cap=64))
+        data = places(source, parent, kind, query, int(size_text), value(request, "cursor", cap=64),
+                      value(request, "zone", cap=12))
     except ValueError as err:
         return answer({"error": str(err)}, 400)
     return answer(data)

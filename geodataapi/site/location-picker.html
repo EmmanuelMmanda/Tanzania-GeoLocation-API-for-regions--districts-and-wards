@@ -4,44 +4,69 @@
 <form>
   <label>Mkoa <select name="region" required disabled></select></label>
   <label>Wilaya <select name="district" required disabled></select></label>
-  <label>Kata <select name="ward" required disabled></select></label>
+  <label hidden><span>Kata</span> <select name="ward" required disabled></select></label>
+  <label hidden>Shehia <select name="shehia" required disabled></select></label>
   <output aria-live="polite"></output>
+  <button type="button" hidden>Jaribu tena</button>
 </form>
 <script>
-const api = 'https://tzgeodata.vercel.app/api/v2/';
-const [region,district,ward] = document.querySelectorAll('select');
+const api = 'https://tzgeodata.vercel.app/api/v3/places/';
+const fields = [...document.querySelectorAll('select')];
+const retry = document.querySelector('button');
 const info = document.querySelector('output');
 let controller;
-function fill(select, names, prompt){
-  select.replaceChildren(new Option(prompt,''),...names.map(x=>new Option(x.name??x,x.id??x)));
-  select.disabled = !names.length;
-}
-async function read(path,set){
+async function load(level) {
   controller?.abort();
-  const current=new AbortController();
-  controller=current;
-  info.textContent='Inapakia…';
+  retry.hidden = true;
+  info.textContent = '';
+  const parent = fields[level - 1]?.value;
+  for (const field of fields.slice(level)) {
+    field.replaceChildren();
+    field.disabled = true;
+    field.parentElement.hidden = fields.indexOf(field) > 1;
+  }
+  if (level && !parent) return;
+  const current = new AbortController();
+  controller = current;
+  info.textContent = 'Inapakia…';
   try {
-    const r=await fetch(api+path,{signal:current.signal});
-    if(!r.ok)throw Error();
-    const data=await r.json();
-    if(current.signal.aborted)return;
-    info.textContent='';
-    set(data);
-  } catch { if(!current.signal.aborted)info.textContent='Orodha haikupakia. Jaribu tena.'; }
+    const query = new URLSearchParams({limit:100});
+    if (parent) query.set('parent',parent);
+    const rows = [];
+    for (;;) {
+      const response = await fetch(api+'?'+query,{signal:current.signal});
+      if (!response.ok) throw Error();
+      const page = await response.json();
+      if (current.signal.aborted) return;
+      rows.push(...page.places);
+      if (!page.next) break;
+      query.set('cursor',page.next);
+    }
+    if (!rows.length) { info.textContent='Hakuna matokeo.';return; }
+    const field = fields[level];
+    const label = {region:'Mkoa',district:'Wilaya',ward:'Kata',wadi:'Wadi',shehia:'Shehia'}[rows[0].type];
+    if (level === 2) {
+      field.parentElement.querySelector('span').textContent = label;
+      field.name = rows[0].type;
+    }
+    field.replaceChildren(new Option('Chagua '+label.toLowerCase(),''), ...rows.map(row=>{
+      const same = rows.some(other=>other.name===row.name && other.id!==row.id);
+      const name = same ? row.name+' · '+(row.councilName||row.id) : row.name;
+      return new Option(name,row.id);
+    }));
+    field.disabled = false;
+    field.parentElement.hidden = false;
+    info.textContent = '';
+  } catch {
+    if (!current.signal.aborted) {
+      info.textContent='Orodha haikupakia.';
+      retry.hidden=false;
+      retry.onclick=()=>load(level);
+    }
+  }
 }
-function chooseRegion(){
-  fill(district,[],'Chagua wilaya');fill(ward,[],'Chagua kata');
-  if(!region.value){controller?.abort();info.textContent='';return;}
-  read('regions/'+encodeURIComponent(region.value)+'/districts/',data=>fill(district,data.districts,'Chagua wilaya'));
-}
-function chooseDistrict(){
-  fill(ward,[],'Chagua kata');
-  if(!district.value){controller?.abort();info.textContent='';return;}
-  const base='regions/'+encodeURIComponent(region.value)+'/districts/'+encodeURIComponent(district.value)+'/wards/';
-  read(base,data=>{fill(ward,data.wards,'Chagua kata');if(!data.wards.length)info.textContent='Hakuna kata zilizothibitishwa kwa wilaya hii.';});
-}
-region.addEventListener('change',chooseRegion);
-district.addEventListener('change',chooseDistrict);
-read('regions/',data=>fill(region,data.regions,'Chagua mkoa'));
+fields.slice(0,3).forEach((field,index)=>field.addEventListener('change',()=>{
+  if (field.name!=='ward') load(index+1);
+}));
+load(0);
 </script></html>
